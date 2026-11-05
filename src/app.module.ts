@@ -7,6 +7,8 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BooksModule } from './books/books.module.js';
 import { LogMiddlewareMiddleware } from './middleware/log-middleware/log-middleware.middleware.js';
+import { CategoriesModule } from './category/category.module.js';
+import { UserModule } from './user/user.module.js';
 
 @Module({
   imports: [
@@ -40,6 +42,10 @@ import { LogMiddlewareMiddleware } from './middleware/log-middleware/log-middlew
         synchronize: configService.get<string>('NODE_ENV') === 'development'
       }),
     }),
+
+    UserModule,
+    CategoriesModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

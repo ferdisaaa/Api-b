@@ -1,36 +1,44 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { BooksService } from './books.service.js';
-import { CreatebookDto } from './dto/create-book.dto.js';
+import { CreateBookDto } from './dto/create-book.dto.js';
+import { UpdateBookDto } from './dto/update-book.dto.js';
 
 @Controller('books')
 export class BooksController {
 
-    constructor(private readonly bookservice: BooksService) { }
+    constructor(private readonly bookservice: BooksService) {}
 
     // menampilkan data
     @Get()
-    findAll(@Query() query: any) {
+    findAll(@Query() query: any ){
         return this.bookservice.findall()
+    }
+
+    // menampilkan data berdasarkan ID
+    @Get(':id')
+    show(@Param('id') id: string) {
+        return this.bookservice.findone(id)
     }
 
     // menyimpan data
     @Post()
-    simpanData(@Body() createbookdto: CreatebookDto) {
+    simpanData(@Body() createbookdto: CreateBookDto) {
         return this.bookservice.simpandata(createbookdto);
     }
 
-    // // mengupdate data
-    // @Put(':id')
-    // updateData(
-    //     @Param(`id`) id: string,
-    //     @Body() createbookdto: CreatebookDto) {
-    //     return this.bookservice.updatedata(parseInt(id), createbookdto);
-    // }
+    // mengupdate data
+    @Put(':id')
+    updateData(
+        @Param('id') id: string,
+        @Body() updatebookdto: UpdateBookDto // <-- Gunakan UpdateBookDto di sini
+    ) {
+        return this.bookservice.updatedata(id, updatebookdto);
+    }
 
-    // // menghapus data
-    // @Delete(':id')
-    // hapusdata(@Param('id') id: string) {
-    //     return this.bookservice.hapusdata(parseInt(id));
-    // }
-
+    // menghapus data
+    @Delete(':id')
+    hapusdata(@Param('id') id: string) {
+        return this.bookservice.hapusdata(id);
+    }
+    
 }

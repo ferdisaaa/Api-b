@@ -1,84 +1,34 @@
-import { Injectable } from '@nestjs/common';
-import { user } from './entities/users-entity.js';
-import { createuserdto } from './dto/create-user.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from './entities/users-entity.js';
 
 @Injectable()
-export class UserService {
-    private users: user[] = [
-        {
-            id: 1,
-            nama: 'superadmin',
-            email: 'systemadmin20@gmail.com',
-            password: 'request_timeout'
-        },
-        {
-            id: 2,
-            nama: 'sectormanager2',
-            email: 'companyhelper2@gmail.com',
-            password: 'raisedpaycheck'
-        }
-    ];
+export class UsersService {
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) { }
 
-    findall(): user[]{
-        return this.users;
+  async findAll() {
+    return await this.userRepository.find();
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return await this.userRepository.findOne({ where: { email } });
+  }
+
+  async newUser(userData: { nama: string; email: string; password: string }): Promise<User> {
+    const user = this.userRepository.create(userData);
+    return await this.userRepository.save(user);
+  }
+
+  async updatePassword(id: string, newPassword: string): Promise<void> {
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User tidak ditemukan');
     }
-
-    findbyemail(email: string): user | undefined {
-        return this.users.find(user => user.email === email);
-    }
-
-    newuser(createuserdto: createuserdto): user{
-        const newuser: user = {
-            id: this.users.length + 1,
-            nama: createuserdto.nama,
-            email: createuserdto.email,
-            password: createuserdto.password
-        };
-        this.users.push(newuser)
-
-        return newuser;
-    };
-
-    updateuser(id: number, updateuserdto: createuserdto): user{
-        const userindex = this.users.findIndex(user => user.id === id);
-        if(userindex === -1) {
-            throw new Error(`user dengan id ${id} tidak ditemukan`);
-        }
-
-        const updateduser: user = {
-            ...this.users[userindex],
-            nama: updateuserdto.nama,
-            email: updateuserdto.email,
-            password: updateuserdto.password
-        };
-        this.users[userindex] = updateduser;
-        return updateduser;
-    }
-
-    hapusdata(id: number): string {
-        const userindex = this.users.findIndex(user => user.id === id);
-        if (userindex === -1) {
-            throw new Error(`user dengan id ${id} tidak ditemukan`);
-        }
-        this.users.splice(userindex, 1);
-        return ` buku dengan id ${id} berhasil dihapus`;
-    }
-
-    updatepassword(id: number, password: string): user {
-        const userindex = this.users.findIndex(user => user.id === id);
-
-        if (userindex === -1) {
-            throw new Error(`user dengan id ${id} tidak ditemukan`);
-        }
-
-        const updateduser: user = {
-            ...this.users[userindex],
-            password: password
-        };
-
-        this.users[userindex] = updateduser;
-
-        return updateduser;
-    }
-    
+    user.password = newPassword;
+    await this.userRepository.save(user);
+  }
 }

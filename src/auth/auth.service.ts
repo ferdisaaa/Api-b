@@ -1,37 +1,38 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { registerdto } from './dto/register.dto.js';
-import { UserService } from '../user/user.service.js';
+import { UsersService } from '../user/user.service.js';
 import { logindto } from './dto/login.dto.js';
 import { forgotpassworddto } from './dto/forgotpassword_dto.js';
 import { randomUUID } from 'crypto';
 import { resetpassworddto } from './dto/resetpassword.dto.js';
+import { User } from '../user/entities/users-entity.js';
 
 @Injectable()
 export class AuthService {
 
-    constructor(private readonly userservice: UserService) { }
+    constructor(private readonly userservice: UsersService) { }
 
-    register(registerdto: registerdto) {
-
+    async register(registerdto: registerdto) {
         if (registerdto.password !== registerdto.confirmPassword) {
             throw new Error('Password dan confirm password tidak sama');
         }
 
-        const existinguser = this.userservice.findbyemail(registerdto.email);
+        // Tambahkan await agar query database terselesaikan
+        const existinguser = await this.userservice.findByEmail(registerdto.email);
 
         if (existinguser) {
             throw new Error('Email sudah digunakan');
         }
 
-        return this.userservice.newuser({
+        return await this.userservice.newUser({
             nama: registerdto.nama,
             email: registerdto.email,
-            password: registerdto.password
+            password: registerdto.password,
         });
     }
 
-    login(logindto: logindto) {
-        const user = this.userservice.findbyemail(logindto.email);
+    async login(logindto: logindto) {
+        const user = await this.userservice.findByEmail(logindto.email);
 
         if (!user) {
             throw new UnauthorizedException('Email atau password salah');
@@ -56,8 +57,8 @@ export class AuthService {
         token: string;
     }[] = [];
 
-    forgotPassword(forgotpassworddto: forgotpassworddto) {
-        const user = this.userservice.findbyemail(forgotpassworddto.email);
+    async forgotPassword(forgotpassworddto: forgotpassworddto) {
+        const user = await this.userservice.findByEmail(forgotpassworddto.email);
 
         if (!user) {
             throw new UnauthorizedException('Email tidak ditemukan');
@@ -76,8 +77,7 @@ export class AuthService {
         };
     }
 
-    resetPassword(resetpassworddto: resetpassworddto) {
-
+    async resetPassword(resetpassworddto: resetpassworddto) {
         if (resetpassworddto.newPassword !== resetpassworddto.confirmPassword) {
             throw new Error('Password dan confirm password tidak sama');
         }
@@ -90,13 +90,13 @@ export class AuthService {
             throw new UnauthorizedException('Token tidak valid');
         }
 
-        const user = this.userservice.findbyemail(tokenData.email);
+        const user = await this.userservice.findByEmail(tokenData.email);
 
         if (!user) {
             throw new UnauthorizedException('User tidak ditemukan');
         }
 
-        this.userservice.updatepassword(
+        await this.userservice.updatePassword(
             user.id,
             resetpassworddto.newPassword
         );
@@ -106,8 +106,7 @@ export class AuthService {
         );
 
         return {
-            message: 'Password berhasil direset'
+            message: 'Password berhasil direset',
         };
     }
-
 }
