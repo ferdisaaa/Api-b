@@ -35,9 +35,9 @@ export class BooksService {
       title: createBookDto.title,
       author: createBookDto.author,
       isbn: createBookDto.isbn,
-      publishedYear: createBookDto.publishedYear, // Perbaikan: publishedYear
-      price: createBookDto.price, // Ditambahkan sesuai PDF
-      stock: createBookDto.stock, // Ditambahkan sesuai PDF
+      publishedYear: createBookDto.publishedYear,
+      price: createBookDto.price, 
+      stock: createBookDto.stock, 
       isAvailable: true,
     });
 

@@ -8,7 +8,9 @@ import {
     ManyToOne,
     JoinColumn,
 } from "typeorm";
-import { Category } from "../../category/entities/category.entity.js";
+import type { Relation } from "typeorm";
+import { Category } from "../../categories/entities/category.entity.js";
+import { Publisher } from "../../publishers/entities/publisher.entity.js";
 
 @Entity({ name: "books" })
 export class Book {
@@ -36,14 +38,16 @@ export class Book {
     @Column({ type: "int", default: 0 })
     stock: number;
 
-    // --- TAMBAHKAN RELASI KE CATEGORY DI SINI ---
     @ManyToOne(() => Category, (category) => category.books, {
         onDelete: 'SET NULL',
         nullable: true,
     })
-    @JoinColumn({ name: 'category_id' }) // Kolom foreign key di database
-    category: Category;
-    // -------------------------------------------
+    @JoinColumn({ name: 'category_id' })
+    category: Relation<Category> | null;
+
+    @ManyToOne(() => Publisher, (publisher) => publisher.books)
+    @JoinColumn({ name: "publisher_id" })
+    publisher!: Relation<Publisher>;
 
     @CreateDateColumn({ name: "created_at" })
     createdAt: Date;
