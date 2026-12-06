@@ -2,7 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { BooksModule } from './books/books.module.js';
-import { UserModule } from './user/user.module.js';
+import { UsersModule } from './user/user.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { LogMiddlewareMiddleware } from './middleware/log-middleware/log-middleware.middleware.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -55,7 +55,7 @@ import { PermissionsModule } from './permissions/permissions.module.js';
     PublishersModule,
     CategoriesModule,
     BooksModule,
-    UserModule,
+    UsersModule,
     AuthModule,
     AuthorModule,
     CustomerModule,
