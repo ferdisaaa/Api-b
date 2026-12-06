@@ -1,9 +1,14 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Role } from './entities/role.entity.js';
+import { Permission } from '../permissions/entities/permissions.entity.js';
 import { RolesService } from './roles.service.js';
 import { RolesController } from './roles.controller.js';
 
 @Module({
-  controllers: [RolesController],
-  providers: [RolesService],
+    imports: [TypeOrmModule.forFeature([Role, Permission])],
+    controllers: [RolesController],
+    providers: [RolesService],
+    exports: [RolesService],
 })
 export class RolesModule {}
